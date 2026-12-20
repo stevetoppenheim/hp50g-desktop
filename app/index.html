@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#1b1a18">
+<title>HP 50g Desktop Calculator</title>
+<!--ICON-->
+<!--CSS-->
+</head>
+<body>
+<div id="app">
+  <div id="bar">
+    <div class="title">HP 50g <small>Graphing, RPN and algebraic</small></div>
+    <button class="tb" id="bStack" aria-pressed="false" title="Show the stack beside the calculator, with copy buttons">
+      <svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="4" rx="1"/><rect x="4" y="10" width="16" height="4" rx="1"/><rect x="4" y="16" width="16" height="4" rx="1"/></svg><span class="lbl">Stack</span></button>
+    <button class="tb" id="bPrinter" aria-pressed="false" title="Show the HP 82240B infrared printer">
+      <svg viewBox="0 0 24 24"><path d="M7 9V3h10v6"/><rect x="4" y="9" width="16" height="8" rx="2"/><path d="M7 14h10v7H7z"/></svg><span class="lbl">Printer</span></button>
+    <button class="tb" id="bPin" aria-pressed="false" hidden title="Float the calculator above all other windows (Excel, Word...)" aria-label="Pin on top">
+      <svg viewBox="0 0 24 24"><path d="M9 3h6l-1 6 4 4H6l4-4z"/><path d="M12 13v8"/></svg><span class="lbl">Pin</span></button>
+    <button class="tb" id="bFiles" title="Files: the SD card, calculator files and backups">
+      <svg viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/></svg><span class="lbl">Files</span></button>
+    <button class="tb" id="bHelp" title="Keyboard shortcuts" aria-label="Keyboard shortcuts">
+      <svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 10h.01M11 10h.01M15 10h.01M7 14h10"/></svg></button>
+    <button class="tb" id="bMenu" title="Settings" aria-label="Settings">
+      <svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/></svg></button>
+  </div>
+
+  <div id="stbar" hidden role="status" aria-live="polite"><span id="stmsg"></span><span class="stbtns"><button class="btn" id="stSkip">Skip</button> <button class="btn" id="stStop">Stop</button></span></div>
+  <div id="xferbar" hidden role="status" aria-live="polite"><span id="xfermsg"></span> <button class="btn" id="xferCancel">Cancel</button></div>
+
+  <div id="pinned" hidden><p>The calculator is floating above your other windows.</p><p><button class="btn primary" id="bUnpin">Bring it back here</button></p></div>
+  <div id="stage">
+    <div id="fitspace" aria-hidden="true"></div>
+    <div id="fit">
+      <div id="calc" class="off">
+        <div id="top">
+          <div id="brand">
+            <svg class="logo" style="order:2" viewBox="0 0 36 36" aria-hidden="true"><defs><linearGradient id="csg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f7c35a"/><stop offset="1" stop-color="#e08a12"/></linearGradient></defs><rect width="36" height="36" rx="8.6" fill="url(#csg)"/><path d="M12.6 16.9V12.9a5.4 5.7 0 0 1 10.8 0v4" fill="none" stroke="#1a2230" stroke-width="3.06" stroke-linecap="round"/><rect x="9" y="16.2" width="18" height="12.96" rx="2.16" fill="#1a2230"/><circle cx="18" cy="21.6" r="1.62" fill="#f2a93b"/><rect x="17.35" y="21.6" width="1.3" height="3.6" fill="#f2a93b"/></svg>
+            <span class="bname"><span>CryptSecure <b>50g</b></span><small>Graphing Calculator</small></span>
+          </div>
+          <div id="lcdwin">
+            <div id="lcd" role="img" aria-label="">
+              <div id="ann" aria-hidden="true"><span data-a="1" class="a-ls">&#8624;</span><span data-a="2" class="a-rs">&#8625;</span><span data-a="3" class="a-al">&alpha;</span><span data-a="4" class="a-bat">&#9707;</span><span data-a="5" class="a-busy">&#8987;</span><span data-a="0" class="a-io">&#8646;</span></div>
+              <canvas id="dots" width="131" height="80" aria-hidden="true"></canvas>
+            </div>
+          </div>
+        </div>
+        <div id="plate"><div id="keys"></div></div>
+      </div>
+      <aside id="stack" aria-label="Stack">
+        <h2>Stack <small id="depth"></small></h2>
+        <div id="levels"></div>
+        <p><button class="btn" id="bPaste" title="Paste a number, text, or a block of Excel cells (as a matrix) onto the stack">Paste</button> <button class="btn" id="bSaveObj" title="Save level 1 as an HP 50g file">Save level 1</button></p>
+        <p class="hint"><kbd>Ctrl</kbd>+<kbd>C</kbd> copies level 1 (a matrix as rows and columns, for Excel); <kbd>Ctrl</kbd>+<kbd>V</kbd> pastes.</p>
+      </aside>
+      <aside id="printer" aria-label="HP 82240B printer">
+        <h2>Printer <small>HP 82240B</small></h2>
+        <div id="paper" tabindex="0" aria-label="Printer paper"></div>
+        <p class="hint" id="prHint">The 50g prints through its infrared port to this printer once flag &minus;34 is clear (type &minus;34 CF): then PR1, PRST or PRLCD. With the flag set, as it is from new, the 50g prints to its USB or serial port instead, as HP's reference says.</p>
+        <p><button class="btn primary" id="bPrPrint" title="Send the printout to this computer's printer (or save it as a PDF)">Print&hellip;</button> <button class="btn" id="bPrCopy" title="Copy the printout as text, for Word, Excel or email">Copy</button> <button class="btn" id="bPrCopyPic" title="Copy the printout as a picture, graphics included">Copy picture</button></p>
+        <p><button class="btn" id="bPrSave">Save as text</button> <button class="btn" id="bPrPng">Save as picture</button> <button class="btn" id="bPrClear">Tear off</button></p>
+      </aside>
+    </div>
+  </div>
+
+  <div class="sheet" id="menu" role="dialog" aria-label="Settings">
+    <div class="card">
+      <h2>Settings</h2>
+      <div class="row"><span>Speed</span>
+        <span class="seg" id="speed"><button data-v="1">Real</button><button data-v="2">2&times;</button><button data-v="10">10&times;</button><button data-v="0">Max</button></span></div>
+      <div class="row"><span>Key click</span><button class="switch" role="switch" id="swClick" aria-label="Key click"></button></div>
+      <div class="row"><span>Beeper</span><button class="switch" role="switch" id="swBeep" aria-label="Beeper"></button></div>
+      <div class="row"><span>Copy and paste numbers in this computer's format, as Excel here uses them (off: as the calculator writes them)</span><button class="switch" role="switch" id="swLocal" aria-label="Copy and paste numbers in this computer's format"></button></div>
+      <div class="row"><span>Theme</span>
+        <span class="seg" id="theme"><button data-v="">System</button><button data-v="light">Light</button><button data-v="dark">Dark</button></span></div>
+      <h3>Diagnostics</h3>
+      <div class="row"><span>Self-test: display, all 51 keys and a check of known answers, run on a separate calculator</span><button class="btn" id="bSelfTest">Run</button></div>
+      <h3>Memory</h3>
+      <div class="row"><span>Clear everything (as when the batteries are removed)</span><button class="btn danger" id="bReset">Clear&hellip;</button></div>
+      <div id="confirmReset" hidden class="row"><span>Erase all variables, settings and the stack?</span><span><button class="btn danger" id="bResetYes">Erase</button> <button class="btn" id="bResetNo">Keep</button></span></div>
+      <p class="fine" id="about">CryptSecure HP 50g %VERSION%. Calculator engine: an ARM920T interpreter written for this calculator, with the Samsung S3C2410 peripherals of x49gp by Eddie C. Dost, with Egan Ford, Claudio Daniel Lapilli, Christian Wendt and Nicholas Kirchner, used under the GNU General Public License, version 2 (x49gp's license on SourceForge); the source, with CryptSecure's changes, is in the GitHub package. The calculator's own software is HP's 50g firmware 2.15 and boot loader (&copy; Hewlett-Packard); HP published firmware 2.15 as a free update for the 49g+ and 50g. An independent tribute, not affiliated with HP.</p>
+      <p style="text-align:right"><button class="btn primary" data-close>Done</button></p>
+    </div>
+  </div>
+
+  <div class="sheet" id="files" role="dialog" aria-label="Files and backups">
+    <div class="card">
+      <h2>Files</h2>
+      <h3>SD card</h3>
+      <p class="fine">The 50g's SD card slot holds a card here (FAT16, as the 50g formats them). Files you load go onto the card, in port 3: on the calculator, FILES (left shift APPS) then 3:SD, or :3:NAME RCL. What the calculator stores on the card (:3:NAME STO) you can save to this computer below. HP 49 and 50 files (binary, starting HPHP49) and text files work, as on a real card.</p>
+      <p><button class="btn primary" id="bLoad">Load files onto the card&hellip;</button> <button class="btn" id="bSaveObj2">Save level 1 as a file</button></p>
+      <div class="row"><span>Also store each loaded file in the current directory, under its name</span><button class="switch" role="switch" id="swInto" aria-label="Also store loaded files in the current directory"></button></div>
+      <div id="cardList"></div>
+      <p class="fine" id="cardFree"></p>
+      <h3>Full memory backup</h3>
+      <p class="fine">Everything at once: memory, the flash ports, the SD card, the stack, settings and alarms.</p>
+      <p><button class="btn" id="bBackup">Save backup</button> <button class="btn" id="bRestore">Restore backup&hellip;</button></p>
+      <p class="err" id="fileErr"></p>
+      <p style="text-align:right"><button class="btn primary" data-close>Done</button></p>
+    </div>
+  </div>
+
+  <div class="sheet" id="help" role="dialog" aria-label="Keyboard shortcuts">
+    <div class="card">
+      <h2>Keyboard</h2>
+      <p>Click or tap the keys, or type on your keyboard. Click a white or orange label for that shift and the key together.</p>
+      <table class="keys" id="helpTable"></table>
+      <p style="text-align:right"><button class="btn primary" data-close>Close</button></p>
+    </div>
+  </div>
+  <div id="drop">Drop files to put them on the SD card, or a backup to restore it</div>
+  <div class="toast" id="toast" role="status"></div>
+  <input type="file" id="ofile" multiple hidden>
+  <input type="file" id="bfile" accept=".h50,.json" hidden>
+</div>
+<div id="away" role="alertdialog" aria-label="Open in another window"><div><p>The calculator is open in another window or tab, and is in use there.<br>Its memory was saved first, so nothing is lost.</p><button class="btn primary" id="bUseHere">Use it here</button></div></div>
+<!--SCRIPTS-->
+</body>
+</html>

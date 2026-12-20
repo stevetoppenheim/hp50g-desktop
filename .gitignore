@@ -1,0 +1,4 @@
+dist/
+engine/obj/
+node_modules/
+__pycache__/
